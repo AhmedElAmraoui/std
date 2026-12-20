@@ -3,39 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Save the Date – Muster</title>
-<meta name="claude:search" content="Eine digitale Save-the-Date-Karte als Musterbeispiel. Beim Öffnen gleitet die Karte aus einem Briefumschlag mit Siegel, ein Tipp dreht sie um und zeigt die Rückseite. Dunkler Tintenblau-Hintergrund, rosa Umschlag, weiße Karte mit Schreibschrift, ähnlich einer animierten E-Card oder Online-Einladung.">
+<title>Save the Date</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#1f2a46;--ink:#f4efe9;--env:#e7b4ab;--env2:#d79c92;--env3:#f0c5bd;--card:#fffdf9;--cardink:#2a2a2a;--acc:#b8463a;--w:min(86vw,440px);--eh:calc(var(--w)*.66)}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--bg:#1f2a46;--ink:#f4efe9;--env:#e7b4ab;--env2:#d79c92;--env3:#f0c5bd;--card:#fffdf9;--acc:#b8463a;--w:min(86vw,440px);--eh:calc(var(--w)*.72)}
+*{box-sizing:border-box}
 body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#2c3a5f,var(--bg) 70%);color:var(--ink);font:17px/1.55 "Cormorant Garamond",Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:clip;padding:24px 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
 .stage{position:relative;width:var(--w);height:calc(var(--eh)*2.05);perspective:1400px}
-.env{position:absolute;left:0;bottom:0;width:100%;height:var(--eh);transition:transform 1s cubic-bezier(.5,0,.3,1),opacity .9s}
+.env{position:absolute;left:0;bottom:0;width:100%;height:var(--eh);pointer-events:none;transition:transform 1s cubic-bezier(.5,0,.3,1),opacity .9s}
 .back{position:absolute;inset:0;background:var(--env2);border-radius:6px;box-shadow:0 30px 60px -20px #0008}
-.pocket{position:absolute;inset:0;z-index:3;background:linear-gradient(160deg,var(--env3),var(--env));clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);border-radius:6px}
+.pocket{position:absolute;inset:0;background:linear-gradient(160deg,var(--env3),var(--env));clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);border-radius:6px}
 .pocket::after{content:"";position:absolute;inset:0;background:linear-gradient(20deg,#0000 49.6%,#0000001a 50%,#0000 50.6%),linear-gradient(-20deg,#0000 49.6%,#0000001a 50%,#0000 50.6%)}
 .flap{position:absolute;left:0;top:0;width:100%;height:62%;z-index:4;background:linear-gradient(180deg,var(--env),var(--env3));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:perspective(900px) rotateX(0);transition:transform .8s cubic-bezier(.4,0,.2,1)}
-.seal{position:absolute;left:50%;top:62%;width:15%;aspect-ratio:1;z-index:5;transform:translate(-50%,-60%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#d4675a,var(--acc) 60%,#8a2d24);box-shadow:0 3px 8px #0005,inset 0 0 0 4px #ffffff22;display:grid;place-items:center;color:#fbe3dc;font:calc(var(--w)*.05)/1 "Pinyon Script",cursive;transition:opacity .3s,transform .5s}
-.card{position:absolute;left:5%;bottom:5%;width:90%;height:calc(var(--eh)*.86);z-index:2;perspective:1400px;transition:transform 1.1s cubic-bezier(.3,0,.2,1);cursor:default;border:0;padding:0;background:none;font:inherit;color:inherit}
-.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);color:var(--cardink);border-radius:4px;box-shadow:0 18px 40px -12px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6%;outline:1px solid #0000000d;outline-offset:-10px}
-.face.b{transform:rotateY(180deg)}
-.std{font:calc(var(--w)*.1)/1 "Pinyon Script",cursive;color:var(--acc)}
-.names{font-weight:600;font-size:calc(var(--w)*.062);letter-spacing:.02em;margin:.35em 0 .1em}
-.date{font-size:calc(var(--w)*.05);border-block:1px solid #0003;padding:.15em .9em;margin:.3em 0}
-.place{font-style:italic;font-size:calc(var(--w)*.042)}
-.b h2{margin:0;font:calc(var(--w)*.085)/1 "Pinyon Script",cursive;color:var(--acc)}
-.b p{margin:.5em 0 0;font-size:calc(var(--w)*.04);line-height:1.35;max-width:30ch}
+.seal{position:absolute;left:50%;top:62%;width:15%;aspect-ratio:1;transform:translate(-50%,-60%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#d4675a,var(--acc) 60%,#8a2d24);box-shadow:0 3px 8px #0005,inset 0 0 0 4px #ffffff22;display:grid;place-items:center;color:#fbe3dc;font:calc(var(--w)*.05)/1 "Pinyon Script",cursive;transition:opacity .3s,transform .5s}
+.opener{position:absolute;left:0;bottom:0;width:100%;height:var(--eh);z-index:7;background:none;border:0;padding:0;cursor:pointer;border-radius:6px}
+.opener:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.closed .seal{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:translate(-50%,-60%) scale(1.08)}}
 
-/* Ablauf */
+/* Karte im Seitenverhältnis der Bilder (1748×1240) */
+.card{position:absolute;left:6%;bottom:4%;width:88%;aspect-ratio:1748/1240;z-index:2;perspective:1400px;transition:transform 1.1s cubic-bezier(.3,0,.2,1);border:0;padding:0;background:none}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border-radius:4px;box-shadow:0 18px 40px -12px #0007;overflow:hidden}
+.face img{display:block;width:100%;height:100%;object-fit:contain}
+.face.b{transform:rotateY(180deg)}
+
 .open .flap{transform:perspective(900px) rotateX(180deg);z-index:1}
 .open .seal{opacity:0;transform:translate(-50%,-60%) scale(.6)}
 .out .card{transform:translateY(calc(var(--eh)*-.78))}
@@ -43,72 +38,60 @@ body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#2
 .free .env{transform:translateY(55%);opacity:0}
 .flipped .inner{transform:rotateY(180deg)}
 .card:focus-visible{outline:3px solid #fff;outline-offset:6px;border-radius:6px}
-</style>
 
-<div class="stage" id="stage">
-  <div class="env">
-    <div class="back"></div>
-    <div class="flap"></div>
-  </div>
-  <!-- Hier später eure Karte: zwei PNGs aus dem PDF in die beiden .face-Elemente setzen -->
+.ctl{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px;min-height:90px}
+.hint{font-style:italic;font-size:18px;opacity:.85;transition:opacity .6s}
+.busy .hint,.busy .again{opacity:0;pointer-events:none}
+.again{font:600 16px "Cormorant Garamond",Georgia,serif;color:var(--ink);background:#ffffff14;border:1px solid #ffffff40;border-radius:99px;min-height:44px;padding:0 22px;cursor:pointer;transition:opacity .6s}
+.again:hover{background:#ffffff24}.again:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.again[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<div class="stage closed" id="stage">
+  <div class="env"><div class="back"></div><div class="flap"></div></div>
   <button class="card" id="card" aria-label="Karte umdrehen" tabindex="-1">
     <div class="inner">
-      <div class="face f">
-        <div class="std">Save the Date</div>
-        <div class="names">Anna &amp; Jonas</div>
-        <div class="date">12 · 09 · 2027</div>
-        <div class="place">Heidelberg</div>
-      </div>
-      <div class="face b">
-        <h2>Wir heiraten!</h2>
-        <p>Trauung und Feier im Schlossgarten Heidelberg. Haltet euch den Tag frei, die offizielle Einladung folgt im Frühjahr.</p>
-      </div>
+      <div class="face f"><img src="vorne.png" alt="Save the Date"></div>
+      <div class="face b"><img src="hinten.png" alt="Rückseite"></div>
     </div>
   </button>
-  <div class="env" style="pointer-events:none">
-    <div class="pocket"></div>
-  </div>
-  <div class="env" style="pointer-events:none;z-index:5">
-    <div class="seal" id="seal">A&amp;J</div>
-  </div>
+  <div class="env"><div class="pocket"></div></div>
+  <div class="env" style="z-index:5"><div class="seal">A&amp;J</div></div>
+  <button class="opener" id="opener" aria-label="Umschlag öffnen"></button>
 </div>
 
-<style>
-.ctl{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px;min-height:90px}
-.hint{opacity:0;transition:opacity .6s;font-style:italic;font-size:18px}
-.show .hint{opacity:.85}
-.again{font:600 16px "Cormorant Garamond",Georgia,serif;color:var(--ink);background:#ffffff14;border:1px solid #ffffff40;border-radius:99px;min-height:44px;padding:0 22px;cursor:pointer}
-.again:hover{background:#ffffff24}.again:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.note{font-size:14px;opacity:.6}
-</style>
 <div class="ctl" id="ctl">
-  <div class="hint">Tippe auf die Karte, um sie umzudrehen</div>
-  <button class="again" id="again">Nochmal abspielen</button>
-  <div class="note">Musterbeispiel mit erfundenen Namen und Daten</div>
+  <div class="hint" id="hint">Tippe auf den Umschlag, um ihn zu öffnen</div>
+  <button class="again" id="again" hidden>Nochmal abspielen</button>
 </div>
 
 <script>
 {
-  const st=document.getElementById('stage'),card=document.getElementById('card'),ctl=document.getElementById('ctl');
-  // Ablauf: Klappe öffnet -> Karte gleitet heraus -> Umschlag verschwindet, Karte wird klickbar
-  let timers=[];
+  const st=document.getElementById('stage'),card=document.getElementById('card'),ctl=document.getElementById('ctl'),
+        opener=document.getElementById('opener'),hint=document.getElementById('hint'),again=document.getElementById('again');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function play(){
+  let timers=[];
+
+  function reset(){
     timers.forEach(clearTimeout);timers=[];
-    st.className='stage';ctl.classList.remove('show');card.tabIndex=-1;
-    void st.offsetWidth;
-    const steps=reduce?[[0,'open out free']]:[[700,'open'],[1500,'out'],[2700,'free']];
-    steps.forEach(([t,c])=>timers.push(setTimeout(()=>{
-      st.classList.add(...c.split(' '));
-      if(c.includes('free')){
-        // Umschlag-Ebenen gemeinsam ausblenden
-        timers.push(setTimeout(()=>{ctl.classList.add('show');card.tabIndex=0},reduce?0:900));
-      }
-    },t)));
+    st.className='stage closed';card.tabIndex=-1;opener.hidden=false;again.hidden=true;
+    ctl.classList.remove('busy');hint.textContent='Tippe auf den Umschlag, um ihn zu öffnen';
   }
+  function open(){
+    opener.hidden=true;st.classList.remove('closed');ctl.classList.add('busy');
+    const steps=reduce?[[0,'open out free']]:[[0,'open'],[800,'out'],[2000,'free']];
+    steps.forEach(([t,c])=>timers.push(setTimeout(()=>st.classList.add(...c.split(' ')),t)));
+    timers.push(setTimeout(()=>{
+      hint.textContent='Tippe auf die Karte, um sie umzudrehen';
+      again.hidden=false;ctl.classList.remove('busy');card.tabIndex=0;
+    },reduce?0:2900));
+  }
+
+  opener.addEventListener('click',open);
   card.addEventListener('click',()=>{if(st.classList.contains('free'))st.classList.toggle('flipped')});
-  document.getElementById('again').addEventListener('click',play);
-  play();
+  again.addEventListener('click',reset);
 }
 </script>
 </body>
