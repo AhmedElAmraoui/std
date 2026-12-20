@@ -17,7 +17,7 @@ body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#2
 .back{position:absolute;inset:0;background:var(--env2);border-radius:6px;box-shadow:0 30px 60px -20px #0008}
 .pocket{position:absolute;inset:0;background:linear-gradient(160deg,var(--env3),var(--env));clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);border-radius:6px}
 .pocket::after{content:"";position:absolute;inset:0;background:linear-gradient(20deg,#0000 49.6%,#0000001a 50%,#0000 50.6%),linear-gradient(-20deg,#0000 49.6%,#0000001a 50%,#0000 50.6%)}
-.flap{position:absolute;left:0;top:0;width:100%;height:62%;z-index:4;background:linear-gradient(180deg,var(--env),var(--env3));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:perspective(900px) rotateX(0);transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.flap{position:absolute;left:0;top:0;width:100%;height:62%;background:linear-gradient(180deg,var(--env),var(--env3));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:perspective(900px) rotateX(0);transition:transform .8s cubic-bezier(.4,0,.2,1)}
 .seal{position:absolute;left:50%;top:62%;width:15%;aspect-ratio:1;transform:translate(-50%,-60%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#d4675a,var(--acc) 60%,#8a2d24);box-shadow:0 3px 8px #0005,inset 0 0 0 4px #ffffff22;display:grid;place-items:center;color:#fbe3dc;font:calc(var(--w)*.05)/1 "Pinyon Script",cursive;transition:opacity .3s,transform .5s}
 .opener{position:absolute;left:0;bottom:0;width:100%;height:var(--eh);z-index:7;background:none;border:0;padding:0;cursor:pointer;border-radius:6px}
 .opener:focus-visible{outline:3px solid #fff;outline-offset:6px}
@@ -31,7 +31,9 @@ body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#2
 .face img{display:block;width:100%;height:100%;object-fit:contain}
 .face.b{transform:rotateY(180deg)}
 
-.open .flap{transform:perspective(900px) rotateX(180deg);z-index:1}
+.flapwrap{z-index:4;transition:transform 1s cubic-bezier(.5,0,.3,1),opacity .9s,z-index 0s .4s}
+.open .flap{transform:perspective(900px) rotateX(180deg)}
+.open .flapwrap{z-index:1}
 .open .seal{opacity:0;transform:translate(-50%,-60%) scale(.6)}
 .out .card{transform:translateY(calc(var(--eh)*-.78))}
 .free .card{z-index:6;transform:translateY(calc(var(--eh)*-.5)) scale(1.06);cursor:pointer}
@@ -50,14 +52,15 @@ body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#2
 <body>
 
 <div class="stage closed" id="stage">
-  <div class="env"><div class="back"></div><div class="flap"></div></div>
+  <div class="env" style="z-index:1"><div class="back"></div></div>
   <button class="card" id="card" aria-label="Karte umdrehen" tabindex="-1">
     <div class="inner">
       <div class="face f"><img src="vorne.png" alt="Save the Date"></div>
       <div class="face b"><img src="hinten.png" alt="Rückseite"></div>
     </div>
   </button>
-  <div class="env"><div class="pocket"></div></div>
+  <div class="env" style="z-index:3"><div class="pocket"></div></div>
+  <div class="env flapwrap"><div class="flap"></div></div>
   <div class="env" style="z-index:5"><div class="seal">A&amp;J</div></div>
   <button class="opener" id="opener" aria-label="Umschlag öffnen"></button>
 </div>
