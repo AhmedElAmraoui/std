@@ -7,7 +7,7 @@
 
 <!-- Schriften von Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@600&display=swap">
 
 <style>
 /* =========================================================
@@ -19,11 +19,11 @@
   /* Farben */
   --bg:   #1f2a46;   /* Hintergrund (dunkelblau)          */
   --ink:  #f4efe9;   /* Textfarbe                         */
-  --env:  #e7b4ab;   /* Umschlag – Grundfarbe             */
-  --env2: #d79c92;   /* Umschlag – Rückwand (dunkler)     */
-  --env3: #f0c5bd;   /* Umschlag – helle Stellen          */
+  --env:  #f3f0eb;   /* Umschlag – Grundfarbe (weiß)      */
+  --env2: #e0dbd3;   /* Umschlag – Rückwand (dunkler)     */
+  --env3: #ffffff;   /* Umschlag – helle Stellen          */
   --card: #fffdf9;   /* Kartenpapier                      */
-  --acc:  #b8463a;   /* Siegel (rot)                      */
+  --acc:  #811022;   /* Siegel (Rotton aus rotton.jpg)    */
 
   /* Breite des Umschlags.
      Es wird der KLEINSTE der drei Werte genommen:
@@ -36,8 +36,11 @@
   /* Höhe des Umschlags (72 % der Breite) */
   --eh: calc(var(--w) * 0.72);
 
-  /* Rundung der Umschlag-Ecken (wächst mit der Größe mit) */
-  --r: calc(var(--w) * 0.045);
+  /* Rundung der unteren Umschlag-Ecken (wächst mit der Größe mit) */
+  --r: calc(var(--w) * 0.012);
+
+  /* Oben nur ganz leicht abgerundet (dort ist die Klappe angeschlagen) */
+  --r-top: calc(var(--w) * 0.012);
 }
 
 * {
@@ -115,8 +118,9 @@ body {
   position: absolute;
   inset: 0;
   background: var(--env2);
-  border-radius: var(--r);
+  border-radius: var(--r-top) var(--r-top) var(--r) var(--r);   /* oben links, oben rechts, unten rechts, unten links */
   box-shadow: 0 30px 60px -20px #0008;
+  transition: border-radius 0.4s;
 }
 
 /* Vorderseite und Klappe sind als SVG-Formen im HTML gezeichnet
@@ -137,10 +141,14 @@ body {
   filter: drop-shadow(0 2px 3px #0000001f);     /* leichter Schatten unter der Klappe */
   transform-origin: top;                         /* dreht sich an der Oberkante */
   transform: perspective(900px) rotateX(0deg);
-  transition: transform 0.8s cubic-bezier(.4, 0, .2, 1);
+  transition: transform 0.8s cubic-bezier(.4, 0, .2, 1),
+              clip-path 0.4s;
+
+  /* Geschlossen: obere Ecken rund abschneiden (wie der Umschlag) */
+  clip-path: inset(0 round var(--r-top));
 }
 
-/* Siegel in der Mitte */
+/* Siegel in der Mitte – sieht aus wie zerlaufenes Wachs */
 .seal {
   position: absolute;
   left: 50%;
@@ -148,16 +156,53 @@ body {
   width: 15%;
   aspect-ratio: 1;
   transform: translate(-50%, -60%);
+  isolation: isolate;                  /* damit ::before hinter dem Siegel bleibt */
 
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #d4675a, var(--acc) 60%, #8a2d24);
-  box-shadow: 0 3px 8px #0005, inset 0 0 0 4px #ffffff22;
 
-  color: #fbe3dc;
-  font: calc(var(--w) * 0.05)/1 "Pinyon Script", cursive;
+  /* Ungleichmäßige Rundung = nicht perfekt runder Wachstropfen */
+  border-radius: 52% 48% 55% 45% / 47% 55% 45% 53%;
+  background: radial-gradient(circle at 35% 30%, #a52238, var(--acc) 60%, #4e0812);
+  box-shadow: 0 3px 8px #0005;
+
   transition: opacity 0.3s, transform 0.5s;
+}
+
+/* Äußerer Wachsrand: etwas größer und unregelmäßig -> "verlaufen" */
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: -9% -6% -7% -10%;             /* oben, rechts, unten, links verschieden weit */
+  z-index: -1;
+  border-radius: 46% 58% 42% 60% / 55% 44% 60% 42%;
+  background: radial-gradient(circle at 40% 35%, #9a1a2e, #66091a 75%);
+  box-shadow: 0 4px 10px #0005;
+}
+
+/* Eingedrückter Ring in der Mitte (wie vom Stempel) */
+.seal::after {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 4px #0006,             /* Schatten oben innen = Vertiefung */
+    0 1px 0 #ffffff30;                 /* heller Rand unten = Licht */
+}
+
+/* Goldene Schrift auf dem Siegel */
+.seal span {
+  position: relative;
+  z-index: 1;
+  font: 600 calc(var(--w) * 0.04)/1 "Dancing Script", cursive;
+
+  /* Gold-Verlauf, der nur in den Buchstaben sichtbar ist */
+  background: linear-gradient(180deg, #fbe7a1, #d4a53c 50%, #f3d27a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px #0007);  /* leicht eingeprägt */
 }
 
 /* Unsichtbarer Button über dem ganzen Umschlag zum Öffnen */
@@ -202,7 +247,7 @@ body {
 .card:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 6px;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 /* Innenteil, der sich beim Umdrehen dreht */
@@ -220,7 +265,7 @@ body {
   inset: 0;
   overflow: hidden;
   background: var(--card);
-  border-radius: 6px;
+  border-radius: 0;                     /* eckige Karte */
   box-shadow: 0 18px 40px -12px #0007;
   backface-visibility: hidden;          /* Rückseite einer Fläche unsichtbar */
   -webkit-backface-visibility: hidden;
@@ -268,10 +313,23 @@ body {
   transition: transform 1s cubic-bezier(.5, 0, .3, 1),
               opacity 0.9s,
               z-index 0s 0.4s;
+
 }
 
 .open .layer-flap {
   z-index: 1;
+}
+
+/* Beim Öffnen werden die runden Ecken der Klappe langsam eckig
+   (während sie hochklappt, deshalb fällt es kaum auf) */
+.open .flap {
+  clip-path: inset(0 round 0);
+}
+
+/* Beim Öffnen werden die oberen Ecken der Rückwand eckig,
+   damit sie genau an die aufgeklappte Klappe anschließen (keine Lücke) */
+.open .back {
+  border-radius: 0 0 var(--r) var(--r);
 }
 
 .open .seal {
@@ -382,24 +440,26 @@ body {
         </linearGradient>
       </defs>
       <!-- Weg der Form, Punkt für Punkt:
-           M  0,4.5          Start: linke Seite, unterhalb der runden Ecke
-           L  45,34.1        schräg nach unten Richtung Mitte
-           Q  50,37.4 55,34.1  runde Spitze des V
-           L  100,4.5        schräg hoch zur rechten Seite
-           L  100,67.5       rechte Seite runter
-           Q  100,72 95.5,72   runde Ecke unten rechts
-           L  4.5,72         Unterkante
-           Q  0,72 0,67.5    runde Ecke unten links
-           Z                 zurück zum Start -->
+           M  0,1                     Start: linke Seite, ganz oben
+           L  45,30.7                 gerade schräg Richtung Mitte
+           Q  50,34 55,30.7           runde Spitze des V
+           L  100,1                   gerade hoch zur rechten Seite
+           L  100,70.8                rechte Seite runter
+           Q  100,72 98.8,72          leicht runde Ecke unten rechts
+           L  1.2,72                  Unterkante
+           Q  0,72 0,70.8             leicht runde Ecke unten links
+           Z                          zurück zum Start
+           Die Vorderseite liegt überall etwas HÖHER als die Kante der Klappe,
+           damit im geschlossenen Zustand keine Lücke zu sehen ist. -->
       <path fill="url(#pocketColor)"
-            d="M 0,4.5
-               L 45,34.1
-               Q 50,37.4 55,34.1
-               L 100,4.5
-               L 100,67.5
-               Q 100,72 95.5,72
-               L 4.5,72
-               Q 0,72 0,67.5
+            d="M 0,1
+               L 45,30.7
+               Q 50,34 55,30.7
+               L 100,1
+               L 100,70.8
+               Q 100,72 98.8,72
+               L 1.2,72
+               Q 0,72 0,70.8
                Z"/>
     </svg>
   </div>
@@ -413,28 +473,38 @@ body {
           <stop offset="0.6" style="stop-color: var(--env3)"/>
         </linearGradient>
       </defs>
-      <!-- Weg der Form, Punkt für Punkt:
-           M  0,4.5           Start: linke Seite (bündig mit der Rückwand)
-           Q  0,0 4.5,0       runde Ecke oben links
-           L  95.5,0          Oberkante
-           Q  100,0 100,4.5   runde Ecke oben rechts
-           L  56.2,39.6       schräg runter zur Mitte
-           Q  50,44.6 43.8,39.6  runde Spitze unten
-           Z                  zurück zum Start -->
+      <!-- Weg der Form, Punkt für Punkt.
+           Befehle:  M = Startpunkt   L = gerade Linie bis   Q = Kurve (Hilfspunkt, Endpunkt)   Z = schließen
+           Koordinaten: x von 0 (links) bis 100 (rechts), y von 0 (oben) bis 72 (unten)
+
+           M  0,0                     Start: Ecke oben links
+           L  100,0                   Oberkante (hier ist die Klappe angeschlagen)
+           L  100,1                   ein kleines Stück die rechte Seite runter
+           Q  100,4 97.7,5.9          RUNDE ECKE rechts (Hilfspunkt 100,4 = wo die Ecke wäre)
+           L  56.2,39.6               GERADE schräg Richtung Siegel (Steigung bleibt gleich)
+           Q  50,44.6 43.8,39.6       RUNDE SPITZE unten (Hilfspunkt 50,44.6 = wo die Spitze wäre)
+           L  2.3,5.9                 GERADE schräg hoch nach links
+           Q  0,4 0,1                 RUNDE ECKE links
+           Z                          zurück zum Start
+
+           Wie rund eine Ecke wird: Je weiter Start- und Endpunkt einer Q-Kurve
+           vom Hilfspunkt entfernt sind, desto runder. -->
       <path fill="url(#flapColor)"
-            d="M 0,4.5
-               Q 0,0 4.5,0
-               L 95.5,0
-               Q 100,0 100,4.5
+            d="M 0,0
+               L 100,0
+               L 100,1
+               Q 100,4 97.7,5.9
                L 56.2,39.6
                Q 50,44.6 43.8,39.6
+               L 2.3,5.9
+               Q 0,4 0,1
                Z"/>
     </svg>
   </div>
 
   <!-- Ebene 5: Siegel -->
   <div class="env layer-seal">
-    <div class="seal">A&amp;J</div>
+    <div class="seal"><span>D&amp;A</span></div>
   </div>
 
   <!-- Ebene 7: unsichtbarer Button zum Öffnen -->
@@ -443,7 +513,7 @@ body {
 
 <!-- Hinweistext und "Nochmal"-Button -->
 <div class="ctl" id="ctl">
-  <div class="hint" id="hint">Tippe auf den Umschlag, um ihn zu öffnen</div>
+  <div class="hint" id="hint">Tippe auf das Siegel, um den Umschlag zu öffnen.</div>
   <button class="again" id="again" hidden>Nochmal abspielen</button>
 </div>
 
