@@ -119,41 +119,22 @@ body {
   box-shadow: 0 30px 60px -20px #0008;
 }
 
-/* Vorderseite: oben ist ein "V" ausgeschnitten */
-.pocket {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, var(--env3), var(--env));
-  border-radius: var(--r);
-  clip-path: polygon(
-    0 0,          /* oben links          */
-    50% 52%,      /* Spitze des V        */
-    100% 0,       /* oben rechts         */
-    100% 100%,    /* unten rechts        */
-    0 100%        /* unten links         */
-  );
-}
-
-/* Zwei feine Falzlinien auf der Vorderseite */
-.pocket::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient( 20deg, #0000 49.6%, #0000001a 50%, #0000 50.6%),
-    linear-gradient(-20deg, #0000 49.6%, #0000001a 50%, #0000 50.6%);
-}
-
-/* Klappe: Dreieck, das oben angeschlagen ist */
+/* Vorderseite und Klappe sind als SVG-Formen im HTML gezeichnet
+   (siehe unten bei "Ebene 3" und "Ebene 4").
+   Das SVG hat die Maße 100 × 72 – genau wie der Umschlag (Breite × 72 %).
+   So passen die Formen immer genau, egal wie groß der Umschlag ist. */
+.pocket,
 .flap {
   position: absolute;
-  left: 0;
-  top: 0;
+  inset: 0;
   width: 100%;
-  height: 62%;
-  background: linear-gradient(180deg, var(--env), var(--env3));
-  border-radius: var(--r) var(--r) 0 0;          /* nur die oberen Ecken rund */
-  clip-path: polygon(0 0, 100% 0, 50% 100%);     /* Dreieck nach unten */
+  height: 100%;
+  overflow: visible;
+}
+
+/* Klappe: dreht sich an der Oberkante nach oben */
+.flap {
+  filter: drop-shadow(0 2px 3px #0000001f);     /* leichter Schatten unter der Klappe */
   transform-origin: top;                         /* dreht sich an der Oberkante */
   transform: perspective(900px) rotateX(0deg);
   transition: transform 0.8s cubic-bezier(.4, 0, .2, 1);
@@ -393,12 +374,62 @@ body {
 
   <!-- Ebene 3: Vorderseite des Umschlags -->
   <div class="env layer-pocket">
-    <div class="pocket"></div>
+    <svg class="pocket" viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="pocketColor" x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" style="stop-color: var(--env3)"/>
+          <stop offset="1" style="stop-color: var(--env)"/>
+        </linearGradient>
+      </defs>
+      <!-- Weg der Form, Punkt für Punkt:
+           M  0,4.5          Start: linke Seite, unterhalb der runden Ecke
+           L  45,34.1        schräg nach unten Richtung Mitte
+           Q  50,37.4 55,34.1  runde Spitze des V
+           L  100,4.5        schräg hoch zur rechten Seite
+           L  100,67.5       rechte Seite runter
+           Q  100,72 95.5,72   runde Ecke unten rechts
+           L  4.5,72         Unterkante
+           Q  0,72 0,67.5    runde Ecke unten links
+           Z                 zurück zum Start -->
+      <path fill="url(#pocketColor)"
+            d="M 0,4.5
+               L 45,34.1
+               Q 50,37.4 55,34.1
+               L 100,4.5
+               L 100,67.5
+               Q 100,72 95.5,72
+               L 4.5,72
+               Q 0,72 0,67.5
+               Z"/>
+    </svg>
   </div>
 
   <!-- Ebene 4: Klappe -->
   <div class="env layer-flap">
-    <div class="flap"></div>
+    <svg class="flap" viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="flapColor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"   style="stop-color: var(--env)"/>
+          <stop offset="0.6" style="stop-color: var(--env3)"/>
+        </linearGradient>
+      </defs>
+      <!-- Weg der Form, Punkt für Punkt:
+           M  0,4.5           Start: linke Seite (bündig mit der Rückwand)
+           Q  0,0 4.5,0       runde Ecke oben links
+           L  95.5,0          Oberkante
+           Q  100,0 100,4.5   runde Ecke oben rechts
+           L  56.2,39.6       schräg runter zur Mitte
+           Q  50,44.6 43.8,39.6  runde Spitze unten
+           Z                  zurück zum Start -->
+      <path fill="url(#flapColor)"
+            d="M 0,4.5
+               Q 0,0 4.5,0
+               L 95.5,0
+               Q 100,0 100,4.5
+               L 56.2,39.6
+               Q 50,44.6 43.8,39.6
+               Z"/>
+    </svg>
   </div>
 
   <!-- Ebene 5: Siegel -->
