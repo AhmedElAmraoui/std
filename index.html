@@ -573,7 +573,7 @@ body {
   <!-- Ebene 7: unsichtbarer Button zum Öffnen -->
   <button class="opener" id="opener" aria-label="Umschlag öffnen"></button>
 
-  <!-- Ebene 8: Zu- oder Absage (erscheint, wenn die Karte draußen ist) -->
+  <!-- Ebene 8: Zu- oder Absage (erscheint nach dem ersten Umdrehen der Karte) -->
   <div class="rsvp" id="rsvp" hidden>
     <p id="rsvpText" role="status"></p>
     <div id="rsvpButtons">
@@ -653,7 +653,6 @@ function openEnvelope() {
 function showCardHint() {
   hint.textContent = "Tippe auf die Karte, um sie umzudrehen";
   again.hidden = false;
-  rsvp.hidden = !(RSVP_URL && guest);  // ohne persönlichen Link keine Abfrage
   ctl.classList.remove("busy");
   card.tabIndex = 0;                 // Karte per Tastatur erreichbar
 }
@@ -663,7 +662,14 @@ function showCardHint() {
 function flipCard() {
   if (stage.classList.contains("free")) {
     stage.classList.toggle("flipped");
+    later(1500, showRsvp);           // erst umdrehen und lesen lassen, dann fragen
   }
+}
+
+
+// Zu- oder Absage zeigen (ohne persönlichen Link keine Abfrage)
+function showRsvp() {
+  rsvp.hidden = !(RSVP_URL && guest);
 }
 
 
