@@ -23,7 +23,7 @@
   --env2: #e0dbd3;   /* Umschlag – Rückwand (dunkler)     */
   --env3: #ffffff;   /* Umschlag – helle Stellen          */
   --card: #fffdf9;   /* Kartenpapier                      */
-  --acc:  #811022;   /* Siegel (Rotton aus rotton.jpg)    */
+  --acc:  #811022;   /* Siegel     */
 
   /* Breite des Umschlags.
      Es wird der KLEINSTE der drei Werte genommen:
@@ -410,6 +410,69 @@ body {
 .again[hidden] {
   display: none;
 }
+
+
+/* =========================================================
+   7) ZU- ODER ABSAGE
+   Liegt im freien Platz unter der Karte (wo vorher der Umschlag war),
+   damit sich an Größe und Position von Karte und Umschlag nichts ändert.
+   ========================================================= */
+.rsvp {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--eh) * 0.47);
+  z-index: 8;
+  width: max-content;
+  max-width: 94vw;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.rsvp[hidden] {
+  display: none;
+}
+
+.rsvp p {
+  margin: 0 0 8px;
+  font-size: 19px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.rsvp button {
+  min-height: 44px;
+  margin: 0 1px;
+  padding: 0 12px;
+  border: 1px solid #ffffff40;
+  border-radius: 99px;
+  background: #ffffff14;
+  color: var(--ink);
+  font: 600 17px "Cormorant Garamond", Georgia, serif;
+  cursor: pointer;
+}
+
+.rsvp button[aria-pressed="true"] {
+  background: var(--acc);
+}
+
+.rsvp button:disabled {
+  opacity: 0.5;
+}
+
+/* Handy im Querformat: wenig Höhe, deshalb alles in eine Zeile */
+@media (max-height: 500px) {
+  .rsvp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rsvp[hidden] {
+    display: none;
+  }
+  .rsvp p {
+    margin: 0;
+  }
+}
 </style>
 </head>
 <body>
@@ -425,8 +488,8 @@ body {
   <!-- Ebene 2: die Karte (Vorder- und Rückseite) -->
   <button class="card" id="card" aria-label="Karte umdrehen" tabindex="-1">
     <div class="inner">
-      <div class="face f"><img src="vorne.png" alt="Save the Date"></div>
-      <div class="face b"><img src="hinten.png" alt="Rückseite"></div>
+      <div class="face f"><img id="front" alt="Save the Date, 27.08.2027"></div>
+      <div class="face b"><img id="rear" alt="Wir heiraten am 27.08.2027! Bitte halte dir diesen Tag frei! Wir freuen uns auf dich! Ahmed &amp; Denise"></div>
     </div>
   </button>
 
@@ -509,6 +572,15 @@ body {
 
   <!-- Ebene 7: unsichtbarer Button zum Öffnen -->
   <button class="opener" id="opener" aria-label="Umschlag öffnen"></button>
+
+  <!-- Ebene 8: Zu- oder Absage (erscheint, wenn die Karte draußen ist) -->
+  <div class="rsvp" id="rsvp" hidden>
+    <p id="rsvpText" role="status"></p>
+    <div id="rsvpButtons">
+      <button type="button" data-antwort="ja">Ich komme</button>
+      <button type="button" data-antwort="nein">Ich kann leider nicht</button>
+    </div>
+  </div>
 </div>
 
 <!-- Hinweistext und "Nochmal"-Button -->
@@ -518,6 +590,19 @@ body {
 </div>
 
 <script>
+// ---------- EINSTELLUNGEN ----------
+// Web-App-URL aus Google Apps Script (siehe rsvp.gs). Leer = keine Abfrage.
+const RSVP_URL = "https://script.google.com/macros/s/AKfycbwAhHBVmtwEB3f0FxV4QpNs6KrwifNtSTuhAA2hvZjSA_Dl_lT3R8NWrfsqqpclzLMkzQ/exec";
+// Letzter Tag zum Antworten (Jahr-Monat-Tag)
+const RSVP_BIS = "2027-01-10";
+
+// Persönlicher Link: ?n=Name&d=Design, z. B. ?n=Gunter&d=1
+const params = new URLSearchParams(location.search);
+const guest  = params.get("n");
+const design = /^[1-6]$/.test(params.get("d")) ? params.get("d") : "1";
+document.getElementById("front").src = `Design${design}_vorne.webp`;
+document.getElementById("rear").src  = `Design${design}_hinten.webp`;
+
 // Elemente aus dem HTML holen
 const stage  = document.getElementById("stage");
 const card   = document.getElementById("card");
@@ -525,6 +610,9 @@ const ctl    = document.getElementById("ctl");
 const opener = document.getElementById("opener");
 const hint   = document.getElementById("hint");
 const again  = document.getElementById("again");
+const rsvp        = document.getElementById("rsvp");
+const rsvpText    = document.getElementById("rsvpText");
+const rsvpButtons = document.querySelectorAll("#rsvpButtons button");
 
 // Hat die Person Animationen im System ausgeschaltet?
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -564,6 +652,7 @@ function openEnvelope() {
 function showCardHint() {
   hint.textContent = "Tippe auf die Karte, um sie umzudrehen";
   again.hidden = false;
+  rsvp.hidden = !(RSVP_URL && guest);  // ohne persönlichen Link keine Abfrage
   ctl.classList.remove("busy");
   card.tabIndex = 0;                 // Karte per Tastatur erreichbar
 }
@@ -586,12 +675,53 @@ function reset() {
   card.tabIndex = -1;
   opener.hidden = false;
   again.hidden = true;
+  rsvp.hidden = true;
   ctl.classList.remove("busy");
   hint.textContent = "Tippe auf den Umschlag, um ihn zu öffnen";
 }
 
 
+// Zu- oder Absage
+const deadline = new Date(`${RSVP_BIS}T23:59:59`);
+const deadlineText = deadline.toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+
+function closeRsvpIfLate() {
+  if (new Date() <= deadline) return false;
+  rsvpText.textContent = `Die Antwortfrist ist am ${deadlineText} abgelaufen. Melde dich bitte direkt bei uns.`;
+  document.getElementById("rsvpButtons").hidden = true;
+  return true;
+}
+
+async function sendAnswer(button) {
+  if (closeRsvpIfLate()) return;
+  const antwort = button.dataset.antwort;
+  rsvpButtons.forEach(b => b.disabled = true);
+  rsvpText.textContent = "Wird gesendet …";
+  try {
+    const res = await fetch(RSVP_URL, {
+      method: "POST",
+      body: new URLSearchParams({ name: guest, antwort }),
+    });
+    // Nur "ok" heißt: Die Antwort steht wirklich in der Tabelle
+    if ((await res.text()) !== "ok") throw new Error("nicht gespeichert");
+    rsvpButtons.forEach(b => b.setAttribute("aria-pressed", b === button));
+    rsvpText.textContent = antwort === "ja"
+      ? "Danke für deine Zusage, wir freuen uns auf dich!"
+      : "Schade! Danke, dass du Bescheid gegeben hast.";
+  } catch {
+    rsvpText.textContent = "Das hat nicht geklappt. Versuch es bitte noch einmal.";
+  } finally {
+    rsvpButtons.forEach(b => b.disabled = false);
+  }
+}
+
+if (guest && !closeRsvpIfLate()) {
+  rsvpText.textContent = `${guest.split(" ")[0]}, bist du dabei? Bitte antworte bis zum ${deadlineText}.`;
+}
+
+
 // Klicks verbinden
+rsvpButtons.forEach(b => b.addEventListener("click", () => sendAnswer(b)));
 opener.addEventListener("click", openEnvelope);
 card.addEventListener("click", flipCard);
 again.addEventListener("click", reset);
