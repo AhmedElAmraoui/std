@@ -596,10 +596,11 @@ const RSVP_URL = "https://script.google.com/macros/s/AKfycbwAhHBVmtwEB3f0FxV4QpN
 // Letzter Tag zum Antworten (Jahr-Monat-Tag)
 const RSVP_BIS = "2027-01-10";
 
-// Persönlicher Link: ?n=Name&d=Design, z. B. ?n=Gunter&d=1
-const params = new URLSearchParams(location.search);
-const guest  = params.get("n");
-const design = /^[1-6]$/.test(params.get("d")) ? params.get("d") : "1";
+// Persönlicher Link: ?g=Code. Die erste Ziffer ist das Design, der Rest ist zufällig.
+// Welcher Code zu wem gehört, steht nur in der Google-Tabelle.
+const code   = new URLSearchParams(location.search).get("g");
+const guest  = /^[1-6][a-z]{8}$/.test(code) ? code : null;
+const design = guest ? guest[0] : "1";
 document.getElementById("front").src = `Design${design}_vorne.webp`;
 document.getElementById("rear").src  = `Design${design}_hinten.webp`;
 
@@ -716,7 +717,7 @@ async function sendAnswer(button) {
 }
 
 if (guest && !closeRsvpIfLate()) {
-  rsvpText.textContent = `${guest.split(" ")[0]}, bist du dabei? Bitte antworte bis zum ${deadlineText}.`;
+  rsvpText.textContent = `Bist du dabei? Bitte antworte bis zum ${deadlineText}.`;
 }
 
 
